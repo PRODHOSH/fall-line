@@ -1,0 +1,7 @@
+import { session } from './shot.mjs';
+const who = process.argv[2], m = process.argv[3] === 'm'; const { b, p, errs } = await session({ path: `/${who}?debug&bot&dpr=1`, ...(m ? { w: 390, h: 844, touch: true } : {}) }), n = (m ? 'm_' : 'u_') + who;
+await p.waitForFunction(() => window.fl && fl.mode === 'graph', null, { timeout: 40000 }); await p.waitForTimeout(2100); await p.screenshot({ path: `shots/${n}_graph.png` });
+await p.waitForFunction(() => fl.mode === 'gate', null, { timeout: 30000 }); m ? await p.tap('#gate') : await p.click('#gate'); await p.waitForTimeout(9000); await p.screenshot({ path: `shots/${n}_ride.png` });
+if (m) { await p.tap('#pause'); await p.waitForTimeout(900); await p.screenshot({ path: `shots/${n}_stop.png` }); await p.tap('#s-swap'); await p.waitForTimeout(2300); await p.screenshot({ path: `shots/${n}_map.png` }); await p.tap('#s-go'); await p.waitForTimeout(1500); }
+await p.evaluate(() => { const F = fl.world.field, r = fl.ride, s = F.L - 60, x = F.pisteX(s); r.pos.set(x, F.height(x, s), -s); r.vel.set(0, -6, -20); r.grounded = true; r.down = 0; }); await p.waitForFunction(() => fl.mode === 'end', null, { timeout: 15000 }); await p.waitForTimeout(6000); await p.screenshot({ path: `shots/${n}_end.png` });
+console.log(n, await p.evaluate(() => [fl.world.year.total, fl.ride.crashes, +fl.avg.toFixed(1), document.documentElement.scrollWidth]), [...new Set(errs)]); await b.close();

@@ -1,0 +1,16 @@
+import { session } from './shot.mjs';
+const only = process.argv[2]; const size = process.argv[3] === 'm' ? { w: 390, h: 844, touch: true } : {}; const { b, p, errs } = await session({ path: '/?debug&dpr=1' + (only === 'home' ? '' : '&bot'), ...size });
+const pre = size.w ? 'm_' : ''; const shot = (n) => p.screenshot({ path: `shots/${pre}${n}.png` });
+if (only === 'home') { await p.waitForTimeout(500); await shot('boot'); }
+await p.waitForFunction(() => window.fl, null, { timeout: 25000 });
+if (only === 'home') { for (let i = 0; i < 4; i++) { await p.waitForTimeout(i ? 7000 : 2500); await shot('home' + i); } }
+else { await p.click('#go button');
+  if (only === 'open') { await p.waitForTimeout(500); await shot('load'); await p.waitForFunction(() => fl.mode === 'graph'); await p.waitForTimeout(1500); await shot('graph'); await p.waitForFunction(() => fl.mode === 'rise'); for (let i = 0; i < 7; i++) { await p.waitForTimeout(700); await shot('rise' + i); } }
+  await p.waitForFunction(() => fl.mode === 'gate', null, { timeout: 30000 }); if (only === 'open') { await p.waitForTimeout(400); await shot('gate'); }
+  await p.evaluate(() => fl.drop());
+  const jump = (s) => p.evaluate(([s]) => { const r = fl.ride, x = fl.world.field.pisteX(s); r.pos.set(x, fl.world.field.height(x, s), -s); r.vel.set(0, -8, -21); r.yaw = 0; r.grounded = true; fl.chase.snap(r, fl.world.field); fl.world.trees.force(); }, [s]);
+  if (only === 'ride') { let i = 1; for (const s of [225, 640, 1060, 1395, 1600]) { await jump(s); await p.waitForTimeout(1500); await shot('r' + i); await p.waitForTimeout(1000); await shot('r' + i + 'b'); i++; } }
+  if (only === 'stop') { await jump(640); await p.waitForTimeout(500); await p.waitForFunction(() => !fl.ride.grounded && fl.ride.airTime > 0.5, null, { timeout: 20000 }); await p.evaluate(() => fl.pause()); await p.waitForTimeout(700); await p.click('#s-seg button:nth-child(2)'); await p.waitForTimeout(1400); await shot('s1'); await p.click('#s-seg button:nth-child(3)'); await p.waitForTimeout(1200); await shot('s2'); await p.click('#s-swap'); await p.waitForTimeout(2600); await p.mouse.move(700, 440); await p.waitForTimeout(300); await shot('s3'); await p.click('#s-seg button:nth-child(3)'); await p.waitForTimeout(1500); await shot('s4'); await p.click('#s-go'); await p.waitForTimeout(1700); await shot('s5'); }
+  if (only === 'full') { await p.evaluate(() => { const go = () => { if (fl.mode === 'ride' && !fl.ride.done) { for (let i = 0; i < 3; i++) fl.advance(1 / 60); requestAnimationFrame(go); } }; go(); }); for (let i = 0; i < 5; i++) { await p.waitForTimeout(3600); await shot('f' + i); console.log(await p.evaluate(() => [fl.ride.s | 0, fl.ride.crashes, fl.ride.score, fl.avg.toFixed(1)].join(' '))); } await p.evaluate(() => 0); }
+  if (only === 'end' || only === 'full') { if (only === 'end') await jump(1700); await p.waitForFunction(() => fl.mode === 'end', null, { timeout: 45000 }); await p.waitForTimeout(7000); await shot(only === 'end' ? 'end0' : 'end'); console.log(await p.evaluate(() => [fl.ride.time, fl.ride.top * 3.6, fl.ride.days.size, fl.ride.airs, fl.ride.crashes])); } }
+console.log(only, await p.evaluate(() => [fl.mode, fl.avg]), [...new Set(errs)].join('\n---\n')); await b.close();

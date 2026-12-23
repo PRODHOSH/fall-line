@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+shots
+dist-artifact
+/film
+.wrangler
+.dev.vars
+art/range-light.raw

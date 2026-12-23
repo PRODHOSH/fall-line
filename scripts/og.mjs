@@ -1,0 +1,14 @@
+// Builds public/og.jpg (1200 x 630) from a frame made by tests/og.mjs. Needs the dev server on 5287.
+import fs from 'node:fs'; import { chromium } from 'playwright';
+const b = await chromium.launch({ executablePath: process.env.FL_CHROME }), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+const mark = fs.readFileSync('index.html', 'utf8').match(/<svg class="mark"[\s\S]*?<\/svg>/)[0], shot = fs.readFileSync(`shots/${process.argv[2] ?? 'og3a'}.png`).toString('base64'), font = fs.readFileSync('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2').toString('base64');
+await p.goto('http://localhost:5287/icon.svg'); await p.goto('about:blank'); await p.goto('http://localhost:5287/scripts/og.html'); 
+await p.evaluate(async ({ mark, shot, font }) => {
+  document.head.insertAdjacentHTML('beforeend', `<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}*{margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;color:#fff;font:600 33px/1.2 A;background:#10201f}img{position:absolute;left:0;top:-168px;width:1560px}i{position:absolute;inset:0;background:linear-gradient(90deg,rgb(14 28 48/.66),rgb(14 28 48/0) 58%),linear-gradient(rgb(12 24 40/0) 52%,rgb(12 24 40/.86) 84%)}svg{position:absolute;left:56px;top:52px;width:350px;height:auto;overflow:visible}svg text{font:780 190px/1 A;font-stretch:125%;letter-spacing:-9px;fill:#fff}p{position:absolute;left:58px;top:336px;width:520px}canvas{position:absolute;left:56px;bottom:44px}</style>`);
+  document.body.innerHTML = `<img src="data:image/png;base64,${shot}"><i></i>${mark}<p>Your GitHub year is a mountain. Ride it.</p><canvas width="2176" height="288"></canvas>`; await document.fonts.load('780 100px A'); await document.images[0].decode();
+  const { drawYear } = await import('/src/ui/graph.js'), { bundled } = await import('/src/data/bring.js'), y = bundled('PRODHOSH'), first = new Date(y.days[0].date + 'T00:00:00Z').getUTCDay(), cells = y.days.map((d, i) => ({ ...d, week: ((i + first) / 7) | 0, dow: (i + first) % 7 })), weeks = cells.at(-1).week + 1, line = [], days = new Set();
+  for (let s = 0; s <= weeks * 0.74 * 34; s += 8) { const x = Math.sin(s / 118) * 62 * Math.min(1, s / 90) + Math.sin(s / 43) * 9; line.push([x, s]); const c = cells.find((c) => c.week === ((s / 34) | 0) && c.dow === Math.floor(x / 34 + 3.5)); if (c?.level) days.add(c.week * 7 + c.dow); }
+  drawYear(document.querySelector('canvas').getContext('2d'), { weeks, cells }, { x: 0, y: 286, width: 2176, days, line, head: line.at(-1), stroke: 7, look: { levels: ['rgb(255 255 255 / .3)', '#3c9f58', '#40c463', '#6fe08a', '#b8f7c5'], ridden: '#ff6b2c', line: '#fff' } });
+  const c = document.querySelector('canvas'); c.style.width = '1088px'; c.style.height = '144px';
+}, { mark, shot, font });
+await p.screenshot({ path: 'public/og.jpg', type: 'jpeg', quality: 86 }); await b.close();
