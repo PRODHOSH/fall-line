@@ -5,6 +5,8 @@
 <p align="center"><b>Your GitHub year is a mountain. Ride it.</b><br>
 Type a username. The contribution graph stands up, turns into snow and rock, and you snowboard down it from last year to today.</p>
 
+<p align="center">Built with <a href="https://claude.com/claude-code">Claude Opus 5.6</a></p>
+
 <p align="center">
 <a href="docs/fall-line.mp4">Watch the 30 second film</a> ·
 <a href="#run-it">Run it</a> ·
@@ -122,10 +124,13 @@ There is nothing to store and no secrets to set.
 
 ## How it fits together
 
-```text
-browser ── /torvalds ───────────────► functions/_middleware.js        link preview for that name
-        ── /api/contributions?user= ► functions/api/contributions.js  reads the public graph, cached 30 min
-        ── everything else ─────────► static files in dist/
+```mermaid
+flowchart LR
+  B([Browser]) -->|"/torvalds"| M["functions/_middleware.js<br/>adds that person's link preview"]
+  B -->|"/api/contributions?user=torvalds"| A["functions/api/contributions.js<br/>cached for 30 minutes"]
+  B -->|"scripts, textures, models"| S[("Static files in dist/")]
+  M --> S
+  A -->|"reads the public graph"| G([github.com])
 ```
 
 | Path | What lives there |
@@ -150,4 +155,4 @@ npm test
 
 ## Credits
 
-Idea inspired by [git.gp](https://www.git.gp), which turns the same graph into a race track. Built with [Claude Code](https://claude.com/claude-code).
+Idea inspired by [git.gp](https://www.git.gp), which turns the same graph into a race track. Built with Claude Opus 5.6 in [Claude Code](https://claude.com/claude-code).
